@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOUL & SOLE | Premium Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #0f172a; color: #fff; overflow-x: hidden; }
+        
+        nav { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 20px 8%; position: fixed; width: 100%; top: 0; 
+            background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); 
+            border-bottom: 1px solid #334155; z-index: 1000; 
+        }
+        
+        .logo { color: #38bdf8; font-size: 24px; font-weight: 700; }
+        .cart-icon { cursor: pointer; position: relative; font-size: 20px; }
+        .cart-count { 
+            position: absolute; top: -8px; right: -12px; 
+            background: #ef4444; padding: 2px 7px; border-radius: 50%; font-size: 11px; 
+        }
+
+        .hero { 
+            height: 40vh; display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; text-align: center; 
+            background: linear-gradient(rgba(15,23,42,0.7), rgba(15,23,42,0.7)), 
+            url("https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80&w=1000"); 
+            background-size: cover; background-position: center; margin-top: 70px; 
+        }
+
+        .container { 
+            padding: 50px 8%; display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 25px; 
+        }
+
+        .card { 
+            background: #1e293b; border-radius: 15px; overflow: hidden; 
+            border: 1px solid #334155; transition: .3s; display: flex; flex-direction: column; 
+        }
+        .card:hover { transform: translateY(-10px); border-color: #38bdf8; }
+
+        .img-box { height: 220px; background: #fff; overflow: hidden; }
+        .img-box img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .card:hover .img-box img { scale: 1.1; }
+
+        .details { padding: 20px; flex-grow: 1; }
+        .price { color: #38bdf8; font-size: 20px; font-weight: 700; margin: 10px 0; }
+        
+        button { 
+            width: 100%; padding: 12px; border: none; border-radius: 8px; 
+            background: #38bdf8; color: #0f172a; font-weight: 700; cursor: pointer; 
+            transition: 0.2s;
+        }
+        button:active { transform: scale(0.95); }
+
+        #cart { 
+            position: fixed; top: 0; right: -400px; width: 350px; height: 100%; 
+            background: #1e293b; padding: 25px; transition: .4s; z-index: 2000; 
+            box-shadow: -5px 0 15px rgba(0,0,0,0.5); display: flex; flex-direction: column; 
+        }
+        #cart.active { right: 0; }
+        .cart-items { margin: 20px 0; flex-grow: 1; overflow-y: auto; }
+        .cart-item { 
+            display: flex; justify-content: space-between; align-items: center; 
+            margin-bottom: 15px; background: #334155; padding: 10px; border-radius: 8px; 
+        }
+        .del-btn { background: #ef4444; color: #fff; width: 35px; height: 35px; border-radius: 5px; }
+        
+        .pay { margin-top: 10px; background: #2563eb; color: #fff; }
+        .wa { background: #10b981; color: #fff; margin-top: 10px; }
+        #qrBox { text-align: center; margin-top: 15px; display: none; background: #fff; padding: 15px; border-radius: 10px; color: #000; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">SOUL & SOLE</div>
+    <div class="cart-icon" onclick="toggleCart()">🛒 <span id="count" class="cart-count">0</span></div>
+</nav>
+
+<div class="hero">
+    <h1>Premium Footwear</h1>
+    <p>Authentic Quality, Unmatched Style</p>
+</div>
+
+<div class="container" id="products"></div>
+
+<div id="cart">
+    <h2 onclick="toggleCart()" style="cursor:pointer; margin-bottom: 10px;">✕ Close</h2>
+    <hr>
+    <div class="cart-items" id="cartItems">Your cart is empty</div>
+    <h3 id="total">Total: ₹0</h3>
+    <button class="pay" onclick="payNow()">📱 Pay via UPI</button>
+    <button class="pay" onclick="showQR()">📷 Show QR</button>
+    <button class="wa" onclick="orderWA()">💬 WhatsApp Order</button>
+    <div id="qrBox">
+        <img id="qrImg" src="" width="150">
+        <p style="font-weight: bold; margin-top: 5px;">Scan to Pay</p>
+    </div>
+</div>
+
+<script>
+const UPI_ID = "7817092290@ybl";
+
+// Sabhi products ke liye updated working images
+const products = [
+    {id:1, name:"Air Max Neon", price:4999, img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff"},
+    {id:2, name:"Classic Cortez", price:3200, img:"https://images.unsplash.com/photo-1549298916-b41d501d3772"},
+    {id:3, name:"Retro High", price:5500, img:"https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a"},
+    {id:4, name:"Running Pro", price:2800, img:"https://images.unsplash.com/photo-1560769629-975ec94e6a86"},
+    {id:5, name:"Urban White", price:3500, img:"https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77"},
+    {id:6, name:"Desert Storm", price:4500, img:"https://images.unsplash.com/photo-1543163521-1bf539c55dd2"},
+    {id:7, name:"Volt Runner", price:2600, img:"https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa"},
+    {id:8, name:"Sporty Orange", price:3100, img:"https://images.unsplash.com/photo-1579338559194-a162d19bf842"},
+    {id:9, name:"Midnight Black", price:3900, img:"https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2"},
+    {id:10, name:"Blue Street", price:2999, img:"https://images.unsplash.com/photo-1511556532299-8f662fc26c06"},
+    {id:11, name:"Hiking Master", price:5800, img:"https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2"},
+    {id:12, name:"Formal Luxe", price:4200, img:"https://images.unsplash.com/photo-1614252235316-8c857d38b5f4"},
+    {id:13, name:"Yellow Zoom", price:3400, img:"https://images.unsplash.com/photo-1562183241-b937e95585b6"},
+    {id:14, name:"Camo Trek", price:4700, img:"https://images.unsplash.com/photo-1539185441755-769473a23570"},
+    {id:15, name:"Crimson Low", price:3750, img:"https://images.unsplash.com/photo-1595341888016-a392ef81b7de"},
+    {id:16, name:"Classic Suede", price:3100, img:"https://images.unsplash.com/photo-1491553895911-0055eca6402d"}
+];
+
+let cart = [];
+
+// Is function se images dynamic load hongi
+function loadProducts() {
+    let box = document.getElementById("products");
+    box.innerHTML = ""; // Clear existing
+    products.forEach(p => {
+        box.innerHTML += `
+        <div class="card">
+            <div class="img-box"><img src="${p.img}?auto=format&fit=crop&w=500" alt="${p.name}"></div>
+            <div class="details">
+                <h3>${p.name}</h3>
+                <div class="price">₹${p.price}</div>
+                <button onclick="add(${p.id})">Add to Cart</button>
+            </div>
+        </div>`;
+    });
+}
+
+function add(id) {
+    cart.push(products.find(p => p.id === id));
+    update();
+    if(!document.getElementById("cart").classList.contains("active")) toggleCart();
+}
+
+function remove(index) {
+    cart.splice(index, 1);
+    update();
+}
+
+function update() {
+    document.getElementById("count").innerText = cart.length;
+    let total = cart.reduce((s, i) => s + i.price, 0);
+    document.getElementById("total").innerText = "Total: ₹" + total;
+    let itemsHTML = cart.length === 0 ? "Your cart is empty" : 
+        cart.map((i, index) => `
+            <div class="cart-item">
+                <span>${i.name} - ₹${i.price}</span>
+                <button class="del-btn" onclick="remove(${index})">X</button>
+            </div>`).join("");
+    document.getElementById("cartItems").innerHTML = itemsHTML;
+}
+
+function toggleCart() { document.getElementById("cart").classList.toggle("active"); }
+
+function payNow() {
+    if(cart.length===0) return alert("Cart empty");
+    let total = cart.reduce((s,i)=>s+i.price,0);
+    window.location.href = `upi://pay?pa=${UPI_ID}&pn=SoulSole&am=${total}&cu=INR`;
+}
+
+function showQR() {
+    if(cart.length===0) return alert("Cart empty");
+    let total = cart.reduce((s,i)=>s+i.price,0);
+    let upi = `upi://pay?pa=${UPI_ID}&pn=SoulSole&am=${total}&cu=INR`;
+    document.getElementById("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upi)}`;
+    document.getElementById("qrBox").style.display = "block";
+}
+
+function orderWA() {
+    if(cart.length===0) return alert("Cart empty");
+    let total = cart.reduce((s,i)=>s+i.price,0);
+    let items = cart.map(i => i.name).join(", ");
+    window.open(`https://wa.me/917817092290?text=I want to order: ${items}. Total: ₹${total}`);
+}
+
+// Start
+loadProducts();
+</script>
+
+</body>
+</html>
